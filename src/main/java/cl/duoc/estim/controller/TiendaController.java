@@ -19,13 +19,14 @@ import javafx.scene.media.MediaView;
 import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 public class TiendaController {
-    /**
-     * Controlador principal de la vista de tienda y biblioteca en JavaFX.
-     * Gestione la interaccion de la interfaz FXML
-     */
 
     @FXML private TextField txtBuscar;
     @FXML private ListView<Juego> listaJuegos;
@@ -50,9 +51,9 @@ public class TiendaController {
     @FXML private Button btnJugarDoom;
     @FXML private Button btnPlayPause;
     @FXML private Button btnMute;
-    @FXML private Button btnEliminarBiblioteca;
     @FXML private Button btnReembolso;
     @FXML private Button btnSubirImagen;
+    @FXML private Button btnEditarNombre;
 
     @FXML private TableView<Juego> tablaBiblioteca;
     @FXML private TableColumn<Juego, String> colTitulo;
@@ -73,10 +74,23 @@ public class TiendaController {
         // 1. Inicializa SQLite
         ConexionDB.inicializarTabla();
 
-        // 2. Carga las imágenes del Perfil de Usuario de forma segura
+        // 2. Carga las imágenes y datos del Perfil de Usuario de forma segura
         cargarImagenSegura(imgProfile, "/cl/duoc/estim/img/steam_pfp.png");
         cargarImagenSegura(imgIconoJuegos, "/cl/duoc/estim/img/mando_steam.png");
         cargarImagenSegura(imgIconoAmigos, "/cl/duoc/estim/img/amigos_steam.png");
+
+        String[] perfilGuardado = ConexionDB.cargarPerfil();
+        if (perfilGuardado != null) {
+            if (perfilGuardado[0] != null && !perfilGuardado[0].isBlank()) {
+                lblNombreUsuario.setText(perfilGuardado[0]);
+            }
+            if (perfilGuardado[1] != null && !perfilGuardado[1].isBlank()) {
+                File archivoFoto = new File(perfilGuardado[1]);
+                if (archivoFoto.exists()) {
+                    imgProfile.setImage(new Image(archivoFoto.toURI().toString()));
+                }
+            }
+        }
 
         // 3. Carga catálogo y filtro del buscador
         catalogoObservable = FXCollections.observableArrayList(catalogoService.obtenerCatalogo());
@@ -141,16 +155,29 @@ public class TiendaController {
         // Detener video anterior antes de cargar el nuevo
         detenerVideoActual();
 
-        URL videoUrl = getClass().getResource("/cl/duoc/estim/video/" + juego.getArchivoVideo());
-        if (videoUrl != null) {
-            lblSinVideo.setVisible(false);
-            Media media = new Media(videoUrl.toExternalForm());
-            mediaPlayerActual = new MediaPlayer(media);
-            mediaPlayerActual.setCycleCount(MediaPlayer.INDEFINITE);
-            mediaPlayerActual.setAutoPlay(true);
-            mediaVideo.setMediaPlayer(mediaPlayerActual);
-        } else {
-            lblSinVideo.setText("Tráiler no disponible (" + juego.getArchivoVideo() + ")");
+        try (InputStream videoStream = getClass().getResourceAsStream("/cl/duoc/estim/video/" + juego.getArchivoVideo())) {
+            if (videoStream != null) {
+                lblSinVideo.setVisible(false);
+
+                Path tempDir = Paths.get(System.getProperty("user.home"), ".estim_data", "videos");
+                Files.createDirectories(tempDir);
+                Path videoTemp = tempDir.resolve(juego.getArchivoVideo());
+
+                if (!Files.exists(videoTemp) || Files.size(videoTemp) == 0) {
+                    Files.copy(videoStream, videoTemp, StandardCopyOption.REPLACE_EXISTING);
+                }
+
+                Media media = new Media(videoTemp.toUri().toString());
+                mediaPlayerActual = new MediaPlayer(media);
+                mediaPlayerActual.setCycleCount(MediaPlayer.INDEFINITE);
+                mediaPlayerActual.setAutoPlay(true);
+                mediaVideo.setMediaPlayer(mediaPlayerActual);
+            } else {
+                lblSinVideo.setText("Tráiler no disponible (" + juego.getArchivoVideo() + ")");
+                lblSinVideo.setVisible(true);
+            }
+        } catch (Exception e) {
+            lblSinVideo.setText("Error al cargar tráiler: " + e.getMessage());
             lblSinVideo.setVisible(true);
         }
 
@@ -222,19 +249,6 @@ public class TiendaController {
     }
 
     @FXML
-    private void onEliminarDeBiblioteca() {
-        Juego seleccionado = tablaBiblioteca.getSelectionModel().getSelectedItem();
-        if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Selecciona un juego",
-                    "Haz clic sobre un juego de tu biblioteca para quitarlo.");
-            return;
-        }
-        juegoRepository.eliminarDeBiblioteca(seleccionado.getTitulo());
-        refrescarBiblioteca();
-        actualizarEstadoBotonCompra(listaJuegos.getSelectionModel().getSelectedItem());
-    }
-
-    @FXML
     private void onReembolsarJuego() {
         Juego seleccionado = tablaBiblioteca.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
@@ -242,7 +256,7 @@ public class TiendaController {
                     "Haz clic sobre un juego comprado previamente para reembolsar.");
             return;
         }
-        juegoRepository.eliminarDeBiblioteca(seleccionado.getTitulo());
+        juegoRepository.eliminarDeBiblioteca(seleccionado);
         refrescarBiblioteca();
         actualizarEstadoBotonCompra(listaJuegos.getSelectionModel().getSelectedItem());
     }
@@ -311,8 +325,36 @@ public class TiendaController {
         );
 
         if (selectedFile != null) {
-            Image image = new Image(selectedFile.toURI().toString());
-            imgProfile.setImage(image);
+            try {
+                Path carpetaDatos = Paths.get(System.getProperty("user.home"), ".estim_data");
+                Files.createDirectories(carpetaDatos);
+                Path destinoFoto = carpetaDatos.resolve("avatar_usuario_" + selectedFile.getName());
+                Files.copy(selectedFile.toPath(), destinoFoto, StandardCopyOption.REPLACE_EXISTING);
+
+                imgProfile.setImage(new Image(destinoFoto.toUri().toString()));
+                ConexionDB.guardarPerfil(lblNombreUsuario.getText(), destinoFoto.toAbsolutePath().toString());
+            } catch (Exception e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar foto", e.getMessage());
+            }
         }
+    }
+
+    @FXML
+    private void onEditarNombreClick() {
+        TextInputDialog dialog = new TextInputDialog(lblNombreUsuario.getText());
+        dialog.setTitle("Editar Nombre de Usuario");
+        dialog.setHeaderText("Personaliza tu perfil en Estim");
+        dialog.setContentText("Nuevo nombre:");
+
+        dialog.showAndWait().ifPresent(nuevoNombre -> {
+            String limpio = nuevoNombre.trim();
+            if (!limpio.isEmpty()) {
+                lblNombreUsuario.setText(limpio);
+                ConexionDB.guardarPerfil(limpio, null);
+            } else {
+                mostrarAlerta(Alert.AlertType.WARNING, "Nombre inválido",
+                        "El nombre de usuario no puede estar vacío.");
+            }
+        });
     }
 }

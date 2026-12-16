@@ -10,7 +10,6 @@ import java.nio.file.*;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
- // Servicio encargado de preparar los recursos y lanzar el ejecutable de DOOM mediante DOSBox
 public class DoomService {
     //Define archivo
     private static final List<String> ARCHIVOS_DOSBOX = List.of(
