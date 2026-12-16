@@ -1,5 +1,5 @@
 package cl.duoc.estim.repository;
-//Repositorio (ConexionDB, JuegoRepository): Habla en SQL con estim.db (guardar, listar, borrar).
+
 import cl.duoc.estim.model.Juego;
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+ // Repositorio que gestiona el acceso a datos y consultas SQL de los videojuegos en la base de datos
 public class JuegoRepository {
     //guardarEnBiblioteca(Juego juego) — Registrar una compra
     //Qué hace: Inserta un juego nuevo en la tabla biblioteca junto con la fecha y hora exacta en que se adquirió (dd/MM/yyyy HH:mm).

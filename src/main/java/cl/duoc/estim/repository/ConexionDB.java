@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+
+ // Clase encargada de establecer y administrar la conexion con la base de datos SQLite local
 public class ConexionDB {
     private static final String URL = "jdbc:sqlite:estim.db";
     public static Connection conectar() throws SQLException {

@@ -5,6 +5,7 @@ import java.util.List;
 
 public class CatalogoService {
 
+    // Servicio encargado de gestionar y proveer el listado principal de videojuegos del catalogo
     public List<Juego> obtenerCatalogo() {
         return List.of(
                 new Juego(
@@ -43,6 +44,8 @@ public class CatalogoService {
                         "rdr2.mp4",
                         false
                 )
+
         );
+
     }
 }
