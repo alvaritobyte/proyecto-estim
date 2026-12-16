@@ -22,6 +22,10 @@ import java.io.File;
 import java.net.URL;
 
 public class TiendaController {
+    /**
+     * Controlador principal de la vista de tienda y biblioteca en JavaFX.
+     * Gestione la interaccion de la interfaz FXML
+     */
 
     @FXML private TextField txtBuscar;
     @FXML private ListView<Juego> listaJuegos;

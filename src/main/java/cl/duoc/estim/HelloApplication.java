@@ -6,7 +6,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-
+/**Configura el escenario principal,FXML aplica las dimensiones y hojas de estilo de la ventana.
+ */
 public class HelloApplication extends Application {
     //Metodo que javafx corre la aplicacion
     @Override          //Recibe stage osea el marco
