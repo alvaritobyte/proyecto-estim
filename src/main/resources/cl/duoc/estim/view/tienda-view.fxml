@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="720.0" prefWidth="1150.0" style="-fx-background-color: #1b2838;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.estim.controller.TiendaController">
+
+    <!-- BARRA SUPERIOR ESTILO STEAM -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: #171a21; -fx-padding: 15 25;">
+            <Label text="ESTIM" textFill="#66c0f4">
+                <font>
+                    <Font name="System Bold" size="24.0" />
+                </font>
+            </Label>
+            <Separator orientation="VERTICAL" />
+            <Label text="TIENDA &amp; BIBLIOTECA" textFill="#c7d5e0">
+                <font>
+                    <Font size="14.0" />
+                </font>
+            </Label>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnJugarDoom" onAction="#onJugarDoomClick" style="-fx-background-color: #a4d007; -fx-text-fill: #171a21; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 8 18;" text="🔥 JUGAR DOOM AHORA!" />
+        </HBox>
+    </top>
+
+    <!-- CONTENIDO PRINCIPAL: PESTAÑAS TIENDA, BIBLIOTECA Y PERFIL -->
+    <center>
+        <TabPane style="-fx-background-color: #1b2838;" tabClosingPolicy="UNAVAILABLE">
+
+            <!-- PESTAÑA 1: TIENDA -->
+            <Tab text="  Tienda Destacada  ">
+                <SplitPane dividerPositions="0.3" style="-fx-background-color: #1b2838;">
+
+                    <!-- IZQUIERDA: CATÁLOGO DE JUEGOS -->
+                    <VBox spacing="10.0" style="-fx-background-color: #16202d; -fx-padding: 15;">
+                        <Label text="CATÁLOGO DE JUEGOS" textFill="#66c0f4">
+                            <font>
+                                <Font name="System Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <TextField fx:id="txtBuscar" promptText="Buscar juego..." style="-fx-background-color: #2a475e; -fx-text-fill: white;" />
+                        <ListView fx:id="listaJuegos" style="-fx-background-color: #1b2838; -fx-control-inner-background: #1b2838;" VBox.vgrow="ALWAYS" />
+                    </VBox>
+
+                    <!-- DERECHA: DETALLE DEL JUEGO (PORTADA + TRÁILER EN VIDEO + COMPRA) -->
+                    <VBox spacing="15.0" style="-fx-background-color: #1b2838; -fx-padding: 20;">
+                        <HBox alignment="CENTER_LEFT" spacing="15.0">
+                            <Label fx:id="lblTituloJuego" text="Selecciona un juego" textFill="WHITE">
+                                <font>
+                                    <Font name="System Bold" size="26.0" />
+                                </font>
+                            </Label>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblGenero" style="-fx-background-color: #2a475e; -fx-padding: 5 12; -fx-background-radius: 4;" text="Género" textFill="#66c0f4" />
+                        </HBox>
+
+                        <!-- ZONA MULTIMEDIA: VIDEO TRÁILER + PORTADA -->
+                        <HBox alignment="CENTER_LEFT" spacing="20.0">
+                            <StackPane prefHeight="300.0" prefWidth="520.0" style="-fx-background-color: #000000; -fx-border-color: #2a475e; -fx-border-width: 2;">
+                                <MediaView fx:id="mediaVideo" fitHeight="296.0" fitWidth="516.0" preserveRatio="true" />
+                                <Label fx:id="lblSinVideo" text="Vista previa de tráiler" textFill="#8f98a0" />
+                            </StackPane>
+
+                            <VBox alignment="TOP_CENTER" prefWidth="220.0" spacing="12.0">
+                                <ImageView fx:id="imgPortada" fitHeight="220.0" fitWidth="180.0" preserveRatio="true" />
+                                <HBox alignment="CENTER" spacing="8.0">
+                                    <Button fx:id="btnPlayPause" onAction="#onPlayPauseVideo" style="-fx-background-color: #2a475e; -fx-text-fill: white; -fx-cursor: hand;" text="⏯ Video" />
+                                    <Button fx:id="btnMute" onAction="#onMuteVideo" style="-fx-background-color: #2a475e; -fx-text-fill: white; -fx-cursor: hand;" text="🔊" />
+                                </HBox>
+                            </VBox>
+                        </HBox>
+
+                        <!-- DESCRIPCIÓN -->
+                        <Label fx:id="lblDescripcion" prefHeight="60.0" text="Aquí aparecerá la sinopsis del juego seleccionado en la tienda." textFill="#c7d5e0" wrapText="true" />
+
+                        <Region VBox.vgrow="ALWAYS" />
+
+                        <!-- BARRA DE COMPRA ESTILO STEAM -->
+                        <HBox alignment="CENTER_RIGHT" spacing="15.0" style="-fx-background-color: #2a475e; -fx-padding: 15; -fx-background-radius: 5;">
+                            <Label maxWidth="Infinity" text="Comprar edición digital" textFill="WHITE" HBox.hgrow="ALWAYS">
+                                <font>
+                                    <Font name="System Bold" size="16.0" />
+                                </font>
+                            </Label>
+                            <Label fx:id="lblPrecio" style="-fx-background-color: #000000; -fx-padding: 8 15;" text="\$0 CLP" textFill="#c7d5e0">
+                                <font>
+                                    <Font name="System Bold" size="16.0" />
+                                </font>
+                            </Label>
+                            <Button fx:id="btnComprar" onAction="#onComprarClick" style="-fx-background-color: #75b022; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-cursor: hand;" text="Agregar a Biblioteca" />
+                        </HBox>
+                    </VBox>
+                </SplitPane>
+            </Tab>
+
+            <!-- PESTAÑA 2: BIBLIOTECA (GUARDADA EN SQLITE) -->
+            <Tab text="  Mi Biblioteca  ">
+                <VBox spacing="15.0" style="-fx-background-color: #1b2838; -fx-padding: 20;">
+                    <HBox alignment="CENTER_LEFT" spacing="15.0">
+                        <Label text="MIS JUEGOS ADQUIRIDOS" textFill="#66c0f4">
+                            <font>
+                                <Font name="System Bold" size="18.0" />
+                            </font>
+                        </Label>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnReembolso" mnemonicParsing="false" onAction="#onReembolsarJuego" prefHeight="26.0" prefWidth="137.0" style="-fx-background-color: #a4d007; -fx-text-fill: #171a21; -fx-font-weight: bold; -fx-cursor: hand;" text="Reembolsar" />
+                        <Button fx:id="btnEliminarBiblioteca" onAction="#onEliminarDeBiblioteca" style="-fx-background-color: #8b2635; -fx-text-fill: white; -fx-cursor: hand;" text="Quitar seleccionado" />
+                    </HBox>
+
+                    <TableView fx:id="tablaBiblioteca" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colTitulo" prefWidth="350.0" text="Juego" />
+                            <TableColumn fx:id="colGenero" prefWidth="200.0" text="Género" />
+                            <TableColumn fx:id="colPrecio" prefWidth="180.0" text="Precio Pagado" />
+                            <TableColumn fx:id="colFecha" prefWidth="250.0" text="Fecha de Compra" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- PESTAÑA 3: PERFIL DE USUARIO -->
+            <Tab text="  Perfil De Usuario  ">
+                <VBox spacing="15.0" style="-fx-background-color: #1b2838; -fx-padding: 25;">
+                    <BorderPane prefHeight="528.0" prefWidth="1110.0">
+                        <top>
+                            <HBox alignment="CENTER_LEFT" prefHeight="175.0" prefWidth="1110.0" spacing="25.0" style="-fx-background-color: #16202d; -fx-padding: 20; -fx-background-radius: 6; -fx-border-color: #9e823c; -fx-border-width: 2 0 0 0;" BorderPane.alignment="CENTER">
+                                <children>
+                                    <!-- AVATAR -->
+                                    <StackPane prefHeight="125.0" prefWidth="125.0" style="-fx-background-color: #2a475e; -fx-border-color: #66c0f4; -fx-border-width: 2;">
+                                        <ImageView fx:id="imgProfile" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true" />
+                                    </StackPane>
+
+                                    <!-- DATOS DEL USUARIO + BOTÓN -->
+                                    <VBox alignment="CENTER_LEFT" prefWidth="340.0" spacing="6.0">
+                                        <children>
+                                            <Label fx:id="lblNombreUsuario" text="NombreDeUsuario" textFill="#d3d5da">
+                                                <font>
+                                                    <Font name="System Bold" size="24.0" />
+                                                </font>
+                                            </Label>
+                                            <Label fx:id="lblEstado" text="Conectado" textFill="#6874f5">
+                                                <font>
+                                                    <Font size="15.0" />
+                                                </font>
+                                            </Label>
+                                            <Label fx:id="lblNivel" text="Nivel 1 ° Miembro desde 2020" textFill="#e0e1e8">
+                                                <font>
+                                                    <Font size="12.0" />
+                                                </font>
+                                            </Label>
+                                            <Button fx:id="btnSubirImagen" mnemonicParsing="false" onAction="#subirFotoDePerfil" prefHeight="30.0" prefWidth="230.0" style="-fx-background-color: #2a475e; -fx-text-fill: white; -fx-cursor: hand;" text="Editar Foto De Perfil">
+                                                <VBox.margin>
+                                                    <Insets top="15.0" />
+                                                </VBox.margin>
+                                            </Button>
+                                        </children>
+                                    </VBox>
+
+                                    <Region HBox.hgrow="ALWAYS" />
+
+                                    <!-- BLOQUE JUEGOS -->
+                                    <VBox alignment="CENTER" prefWidth="250.0" spacing="8.0">
+                                        <children>
+                                            <ImageView fx:id="imgIconoJuegos" fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" />
+                                            <Label text="Juegos" textFill="#4072e8">
+                                                <font>
+                                                    <Font name="System Bold" size="22.0" />
+                                                </font>
+                                            </Label>
+                                            <Label fx:id="lblJuegosRegistrados" text="Juegos Registrados: 0" textFill="#fff8f8">
+                                                <font>
+                                                    <Font size="20.0" />
+                                                </font>
+                                            </Label>
+                                        </children>
+                                    </VBox>
+
+                                    <!-- BLOQUE AMIGOS -->
+                                    <VBox alignment="CENTER" prefWidth="220.0" spacing="8.0">
+                                        <children>
+                                            <ImageView fx:id="imgIconoAmigos" fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" />
+                                            <Label text="Amigos" textFill="#4072e8">
+                                                <font>
+                                                    <Font name="System Bold" size="22.0" />
+                                                </font>
+                                            </Label>
+                                            <Label fx:id="lblAmigosConectados" text="Conectados: 0" textFill="#fff8f8">
+                                                <font>
+                                                    <Font size="20.0" />
+                                                </font>
+                                            </Label>
+                                        </children>
+                                    </VBox>
+                                </children>
+                            </HBox>
+                        </top>
+                        <left>
+                            <VBox prefHeight="340.0" prefWidth="329.0" BorderPane.alignment="CENTER" />
+                        </left>
+                        <center>
+                            <VBox prefHeight="340.0" prefWidth="781.0" BorderPane.alignment="CENTER" />
+                        </center>
+                    </BorderPane>
+                </VBox>
+            </Tab>
+
+        </TabPane>
+    </center>
+</BorderPane>

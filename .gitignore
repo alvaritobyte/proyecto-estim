@@ -1,0 +1,8 @@
+﻿target/
+.idea/
+*.iml
+*.db
+/Estim/
+/Estim-1.0.exe
+/installer-input/
+dependency-reduced-pom.xml
